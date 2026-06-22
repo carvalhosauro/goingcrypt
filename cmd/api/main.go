@@ -69,6 +69,12 @@ func main() {
 		log.Fatal(`required environment variable "JWT_SECRET" is not set`)
 	}
 
+	if err := run(cfg); err != nil {
+		log.Fatalf("fatal: %v", err)
+	}
+}
+
+func run(cfg config) error {
 	// Database
 	db, err := postgres.NewDB(
 		cfg.db.addr,
@@ -77,9 +83,13 @@ func main() {
 		cfg.db.maxIdleTime,
 	)
 	if err != nil {
-		log.Fatalf("database connection failed: %v", err)
+		return fmt.Errorf("database connection failed: %w", err)
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("error closing database connection: %v", err)
+		}
+	}()
 	log.Println("database connection pool established")
 
 	// Adapters
@@ -133,7 +143,7 @@ func main() {
 
 	select {
 	case err := <-serverErr:
-		log.Fatalf("server error: %v", err)
+		return fmt.Errorf("server error: %w", err)
 
 	case sig := <-quit:
 		log.Printf("received signal %s — initiating graceful shutdown", sig)
@@ -148,4 +158,6 @@ func main() {
 	} else {
 		log.Println("server shut down cleanly")
 	}
+
+	return nil
 }

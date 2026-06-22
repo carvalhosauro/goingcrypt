@@ -1,0 +1,36 @@
+version: "2"
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - revive
+    - gosec
+    - gocritic
+    - errorlint
+    - bodyclose
+    - ineffassign
+    - unconvert
+    - misspell
+  settings:
+    revive:
+      rules:
+        # Doc-comment-on-every-exported-symbol is noise on plain DTO structs here.
+        - name: exported
+          disabled: true
+        - name: package-comments
+          disabled: true
+  exclusions:
+    rules:
+      # Generated / hand-written mocks: not our code to lint.
+      - path: mocks/
+        linters: [errcheck, gosec, govet, revive, gocritic, staticcheck, bodyclose]
+      # Tests: relax security/errcheck/resource pedantry.
+      - path: _test\.go
+        linters: [gosec, errcheck, bodyclose]
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
