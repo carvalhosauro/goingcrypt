@@ -1,5 +1,8 @@
 [tools]
 go = "1.25.1"
+golangci-lint = "2.12.2"
+lefthook = "1.13.6"
+"go:github.com/vladopajic/go-test-coverage/v2" = "2.18.8"
 
 # ── Build ──────────────────────────────────────────────────────────────────────
 
