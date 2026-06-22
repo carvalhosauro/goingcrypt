@@ -43,6 +43,8 @@ func TestAccessLink_HappyPath(t *testing.T) {
 		Status:       domain.StatusWaiting,
 	}
 
+	logID := uuid.New()
+	gen.On("GenerateUUID", mock.Anything).Return(logID, nil)
 	repo.On("GetBySlug", mock.Anything, "abc123").Return(link, nil)
 	// Transactor executes fn directly (nil sentinel → fn(ctx))
 	tx.On("RunInTx", mock.Anything, mock.Anything).Return(nil)
@@ -185,6 +187,7 @@ func TestAccessLink_TxUpdateError(t *testing.T) {
 	}
 	dbErr := errors.New("update failed")
 
+	gen.On("GenerateUUID", mock.Anything).Return(uuid.New(), nil)
 	repo.On("GetBySlug", mock.Anything, "abc").Return(link, nil)
 	tx.On("RunInTx", mock.Anything, mock.Anything).Return(nil)
 	repo.On("Update", mock.Anything, link).Return(dbErr)
@@ -210,6 +213,7 @@ func TestAccessLink_TxCreateAccessLogError(t *testing.T) {
 	}
 	logErr := errors.New("log failed")
 
+	gen.On("GenerateUUID", mock.Anything).Return(uuid.New(), nil)
 	repo.On("GetBySlug", mock.Anything, "abc").Return(link, nil)
 	tx.On("RunInTx", mock.Anything, mock.Anything).Return(nil)
 	repo.On("Update", mock.Anything, link).Return(nil)
