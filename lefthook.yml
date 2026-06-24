@@ -1,0 +1,23 @@
+pre-commit:
+  parallel: true
+  commands:
+    fmt:
+      glob: "*.go"
+      run: golangci-lint fmt --diff {staged_files}
+    vet:
+      run: go vet ./...
+    lint:
+      glob: "*.go"
+      run: golangci-lint run
+
+commit-msg:
+  commands:
+    conventional:
+      run: |
+        head -1 "{1}" | grep -Eq '^(feat|fix|chore|refactor|docs|test|perf|build|ci|style|revert)(\([a-z0-9_-]+\))?!?: .+' \
+          || { echo "✗ Commit message must follow Conventional Commits: type(scope): subject"; exit 1; }
+
+pre-push:
+  commands:
+    cover-check:
+      run: mise run cover-check

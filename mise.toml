@@ -32,6 +32,19 @@ run = "golangci-lint run ./..."
 description = "Tidy go.mod and go.sum"
 run = "go mod tidy"
 
+[tasks.hooks]
+description = "Install git hooks via lefthook"
+run = "lefthook install"
+
+[tasks.dx]
+description = "Run the full local quality gate (mirrors CI)"
+run = """
+golangci-lint fmt ./...
+golangci-lint run ./...
+mise run cover-check
+go build ./...
+"""
+
 # ── Test ───────────────────────────────────────────────────────────────────────
 
 [tasks.test]
