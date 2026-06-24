@@ -1,0 +1,18 @@
+profile: coverage.out
+
+threshold:
+  file: 0
+  package: 75
+  total: 80
+
+override:
+  - path: ^internal/core$
+    threshold: 90
+  - path: ^internal/domain$
+    threshold: 90
+
+exclude:
+  paths:
+    - mocks
+    - ^cmd/
+    - internal/web

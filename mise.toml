@@ -46,6 +46,17 @@ run = "go test -v ./..."
 description = "Run tests with coverage and open HTML report"
 run = "go test -coverprofile=temp/coverage.out ./... && go tool cover -html=temp/coverage.out -o temp/coverage.html"
 
+[tasks.test-integration]
+description = "Run all tests including DB integration tests (requires Docker)"
+run = "go test -tags=integration ./... -count=1"
+
+[tasks.cover-check]
+description = "Run tests (incl. integration) with coverage and enforce per-layer thresholds"
+run = """
+go test -tags=integration ./... -coverprofile=coverage.out -covermode=atomic
+go-test-coverage --config .testcoverage.yml
+"""
+
 # ── Database ───────────────────────────────────────────────────────────────────
 
 [tasks.migrate-up]
