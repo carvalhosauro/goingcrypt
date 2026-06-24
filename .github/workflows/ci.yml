@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: true
+
+      - name: Verify formatting
+        run: golangci-lint fmt --diff ./...
+
+      - name: Lint
+        run: golangci-lint run ./...
+
+      - name: Test + coverage gate (incl. integration)
+        run: mise run cover-check
+
+      - name: Build
+        run: go build ./...

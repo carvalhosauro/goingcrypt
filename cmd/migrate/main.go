@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 
@@ -39,42 +40,57 @@ func main() {
 		log.Fatal("DATABASE_URL environment variable is not set")
 	}
 
+	if err := run(*direction, *steps, *force, dsn); err != nil {
+		log.Fatalf("migration failed: %v", err)
+	}
+}
+
+func run(direction string, steps, force int, dsn string) error {
 	migrationsPath := resolveMigrationsPath()
 	m, err := migrate.New(migrationsPath, dsn)
 	if err != nil {
-		log.Fatalf("failed to initialize migrate: %v", err)
+		return fmt.Errorf("failed to initialize migrate: %w", err)
 	}
-	defer m.Close()
-
-	if *force >= 0 {
-		if err = m.Force(*force); err != nil {
-			log.Fatalf("force version %d failed: %v", *force, err)
+	defer func() {
+		srcErr, dbErr := m.Close()
+		if srcErr != nil {
+			log.Printf("error closing migration source: %v", srcErr)
 		}
-		log.Printf("✓ forced version to %d", *force)
+		if dbErr != nil {
+			log.Printf("error closing migration database: %v", dbErr)
+		}
+	}()
+
+	if force >= 0 {
+		if err = m.Force(force); err != nil {
+			return fmt.Errorf("force version %d failed: %w", force, err)
+		}
+		log.Printf("✓ forced version to %d", force)
 	}
 
-	switch *direction {
+	switch direction {
 	case "up":
 		if err = m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
-			log.Fatalf("migrate up failed: %v", err)
+			return fmt.Errorf("migrate up failed: %w", err)
 		}
 		log.Println("✓ migrations applied successfully")
 
 	case "down":
-		n := *steps
-		if n == 0 {
+		if steps == 0 {
 			if err = m.Down(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
-				log.Fatalf("migrate down failed: %v", err)
+				return fmt.Errorf("migrate down failed: %w", err)
 			}
 			log.Println("✓ all migrations rolled back")
 		} else {
-			if err = m.Steps(-n); err != nil && !errors.Is(err, migrate.ErrNoChange) {
-				log.Fatalf("migrate down %d steps failed: %v", n, err)
+			if err = m.Steps(-steps); err != nil && !errors.Is(err, migrate.ErrNoChange) {
+				return fmt.Errorf("migrate down %d steps failed: %w", steps, err)
 			}
-			log.Printf("✓ rolled back %d step(s)", n)
+			log.Printf("✓ rolled back %d step(s)", steps)
 		}
 
 	default:
-		log.Fatalf("unknown direction %q — use 'up' or 'down'", *direction)
+		return fmt.Errorf("unknown direction %q — use 'up' or 'down'", direction)
 	}
+
+	return nil
 }

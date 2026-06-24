@@ -1,5 +1,8 @@
 [tools]
 go = "1.25.1"
+golangci-lint = "2.12.2"
+lefthook = "1.13.6"
+"go:github.com/vladopajic/go-test-coverage/v2" = "2.18.8"
 
 # ── Build ──────────────────────────────────────────────────────────────────────
 
@@ -29,6 +32,19 @@ run = "golangci-lint run ./..."
 description = "Tidy go.mod and go.sum"
 run = "go mod tidy"
 
+[tasks.hooks]
+description = "Install git hooks via lefthook"
+run = "lefthook install"
+
+[tasks.dx]
+description = "Run the full local quality gate (CI checks the same rules; dx auto-fixes formatting instead of just diffing)"
+run = """
+golangci-lint fmt ./...
+golangci-lint run ./...
+mise run cover-check
+go build ./...
+"""
+
 # ── Test ───────────────────────────────────────────────────────────────────────
 
 [tasks.test]
@@ -42,6 +58,17 @@ run = "go test -v ./..."
 [tasks.test-cover]
 description = "Run tests with coverage and open HTML report"
 run = "go test -coverprofile=temp/coverage.out ./... && go tool cover -html=temp/coverage.out -o temp/coverage.html"
+
+[tasks.test-integration]
+description = "Run all tests including DB integration tests (requires Docker)"
+run = "go test -tags=integration ./... -count=1"
+
+[tasks.cover-check]
+description = "Run tests (incl. integration) with coverage and enforce per-layer thresholds"
+run = """
+go test -tags=integration ./... -coverprofile=coverage.out -covermode=atomic
+go-test-coverage --config .testcoverage.yml
+"""
 
 # ── Database ───────────────────────────────────────────────────────────────────
 

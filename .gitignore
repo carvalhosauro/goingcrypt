@@ -3,3 +3,10 @@
 
 bin/
 tmp/
+
+# Coverage artifacts
+coverage.out
+coverage.html
+
+# lefthook-generated hooks (regenerate with: mise run hooks)
+.githooks/

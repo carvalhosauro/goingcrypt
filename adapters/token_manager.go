@@ -51,7 +51,6 @@ func (m *JWTTokenManager) ValidateAccessToken(_ context.Context, tokenStr string
 		}
 		return m.secret, nil
 	}, jwt.WithIssuer(m.issuer), jwt.WithExpirationRequired())
-
 	if err != nil {
 		return uuid.Nil, fmt.Errorf("parsing token: %w", err)
 	}

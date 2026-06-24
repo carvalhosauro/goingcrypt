@@ -42,5 +42,8 @@ func (m *LinkRepository) Delete(ctx context.Context, slug string) error {
 
 func (m *LinkRepository) List(ctx context.Context, opts ...repository.LinkOption) ([]domain.Link, error) {
 	args := m.Called(ctx, opts)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
 	return args.Get(0).([]domain.Link), args.Error(1)
 }
