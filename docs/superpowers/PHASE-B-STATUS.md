@@ -4,21 +4,17 @@
 **Plan:** `docs/superpowers/plans/2026-06-22-phase-b-dx-quality.md`
 **Spec:** `docs/superpowers/specs/2026-06-22-dx-quality-phase-b-design.md`
 **Execution model:** subagent-driven (one implementer + one reviewer per task; ledger in `.superpowers/sdd/progress.md`).
-**Last updated:** 2026-06-22 — **⏸ PAUSED by user after Task 7** (see "Stopped here" below).
+**Last updated:** 2026-06-24 — **✅ ALL TASKS COMPLETE (1–12).** Pending: final whole-branch review + branch finishing (merge/PR per user).
 
 ---
 
-## ⏸ Stopped here
+## ✅ Complete
 
-- **Committed & reviewed:** Tasks 1–7. `HEAD = d00eab8` on branch `chore/phase-b-dx-quality`.
-- **Working tree is dirty — Task 8 was started then halted:**
-  - `go.mod` / `go.sum` modified (testcontainers deps added; `go mod tidy` may be incomplete).
-  - Partial, **unverified, uncommitted** files: `adapters/postgres/maindb_test.go`, `link_repository_test.go`, `user_repository_test.go`.
-  - Not yet written: `transactor_test.go`, `refresh_token_repository_test.go`. The integration suite was **never run**.
-- **To resume Task 8** (BASE = `d00eab8`): either finish the partial files, or clean-restart with
-  `git checkout -- go.mod go.sum && rm -f adapters/postgres/*_test.go` then re-dispatch the Task 8 implementer.
-- **Remaining after Task 8:** Tasks 9–12, then final whole-branch review + branch finishing.
-- **Not pushed.** No PR opened.
+- **Committed & reviewed:** Tasks 1–12. `HEAD = 2d56d83` on branch `chore/phase-b-dx-quality`.
+- **Task 8** (postgres integration tests) was clean-restarted, implemented, reviewer-PASSED (`.superpowers/sdd/task-8-review.md`), committed `edc4d0e`.
+- **Tasks 9–12** committed: coverage gate `0c8f43a`, lefthook+dx `1251884`, GitHub Actions `463adef`, gitignore `2d56d83`.
+- **Final gate green:** `go test ./...` 139 pass; `golangci-lint run`/`fmt --diff` clean; `mise run dx` exit 0; **total coverage 92.4%** (core 93.7%, domain 100%, ports/repository 100%, adapters/postgres 84.3%).
+- **Not pushed.** No PR opened — awaiting user decision on finishing.
 
 ---
 
