@@ -1,7 +1,6 @@
 package http
 
 import (
-	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -36,7 +35,6 @@ func TestAuthMiddleware_NoHeaderNoInjection(t *testing.T) {
 	}))
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/", nil))
 	assert.Nil(t, seen)
-	_ = context.Background()
 }
 
 func TestAuthMiddleware_InvalidToken_NoInjection(t *testing.T) {

@@ -37,7 +37,7 @@ description = "Install git hooks via lefthook"
 run = "lefthook install"
 
 [tasks.dx]
-description = "Run the full local quality gate (mirrors CI)"
+description = "Run the full local quality gate (CI checks the same rules; dx auto-fixes formatting instead of just diffing)"
 run = """
 golangci-lint fmt ./...
 golangci-lint run ./...
